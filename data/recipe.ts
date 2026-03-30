@@ -6,7 +6,7 @@ export interface BurgerStep {
   timestamp: number;
 }
 
-export const BURGER_NAME = "Big Mac Classic";
+export const BURGER_NAME = "Test Burger";
 
 export const STEPS: BurgerStep[] = [
   {
