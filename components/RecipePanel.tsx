@@ -8,22 +8,34 @@ interface RecipePanelProps {
 }
 
 export function RecipePanel({ steps, activeStep }: RecipePanelProps) {
-  const current = steps[activeStep];
+  const nextIndex = activeStep + 1;
+  const next = steps[nextIndex];
+  const isComplete = activeStep === steps.length - 1;
 
   return (
     <div className="flex h-full w-[340px] flex-shrink-0 flex-col border-l border-neutral-800 bg-neutral-950">
 
-      {/* Hero */}
-      <div className="m-3 flex items-center gap-4 rounded-xl border border-green-900/30 bg-neutral-900 p-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={current.image} alt={current.name} className="h-16 w-16 flex-shrink-0 rounded-lg border border-green-900/40 object-cover" />
-        <div className="flex-1">
-          <p className="text-xs uppercase tracking-widest text-neutral-500">Seuraavaksi</p>
-          <h2 className="text-xl font-extrabold text-white">{current.name}</h2>
-          <p className="mt-0.5 text-xs text-green-400">{current.instruction}</p>
+      {/* Hero — shows what to add NEXT */}
+      {isComplete ? (
+        <div className="m-3 flex items-center justify-center gap-3 rounded-xl border border-green-900/30 bg-neutral-900 p-6">
+          <span className="text-3xl">🍔</span>
+          <div>
+            <p className="text-xs uppercase tracking-widest text-neutral-500">Valmis!</p>
+            <h2 className="text-xl font-extrabold text-white">Burgeri koossa</h2>
+          </div>
         </div>
-        <span className="animate-bounce text-2xl text-green-400">↑</span>
-      </div>
+      ) : (
+        <div className="m-3 flex items-center gap-4 rounded-xl border border-green-900/30 bg-neutral-900 p-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={next.image} alt={next.name} className="h-16 w-16 flex-shrink-0 rounded-lg border border-green-900/40 object-cover" />
+          <div className="flex-1">
+            <p className="text-xs uppercase tracking-widest text-neutral-500">Seuraavaksi</p>
+            <h2 className="text-xl font-extrabold text-white">{next.name}</h2>
+            <p className="mt-0.5 text-xs text-green-400">{next.instruction}</p>
+          </div>
+          <span className="animate-bounce text-2xl text-green-400">↑</span>
+        </div>
+      )}
 
       {/* Counter */}
       <div className="px-4 pb-2">
@@ -35,8 +47,8 @@ export function RecipePanel({ steps, activeStep }: RecipePanelProps) {
       {/* Steps list */}
       <div className="flex-1 overflow-y-auto px-2 pb-4">
         {steps.map((step, i) => {
-          const isDone = i < activeStep;
-          const isActive = i === activeStep;
+          const isDone = i <= activeStep;
+          const isActive = i === nextIndex && !isComplete;
           return (
             <div
               key={step.id}
