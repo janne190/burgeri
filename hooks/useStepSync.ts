@@ -25,17 +25,22 @@ export function useStepSync(steps: BurgerStep[]): UseStepSyncResult {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    let toastTimer: ReturnType<typeof setTimeout> | null = null;
     const handle = () => {
       const next = getActiveStep(video.currentTime, steps);
       if (next !== prevStep.current) {
         prevStep.current = next;
         setActiveStep(next);
         setDetectedStep(next);
-        setTimeout(() => setDetectedStep(null), 2000);
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => setDetectedStep(null), 2000);
       }
     };
     video.addEventListener('timeupdate', handle);
-    return () => video.removeEventListener('timeupdate', handle);
+    return () => {
+      video.removeEventListener('timeupdate', handle);
+      if (toastTimer) clearTimeout(toastTimer);
+    };
   }, [steps]);
 
   return { activeStep, detectedStep, videoRef };

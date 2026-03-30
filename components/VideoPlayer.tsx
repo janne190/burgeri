@@ -20,6 +20,7 @@ export function VideoPlayer({ videoRef, detectedStep, steps }: VideoPlayerProps)
         className="w-full max-w-2xl rounded-xl border border-neutral-800"
         autoPlay
         muted
+        loop
         playsInline
       />
 
