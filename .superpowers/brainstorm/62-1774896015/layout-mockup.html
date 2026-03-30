@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burger Guide — Layout Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    background: #0a0a0a;
+    color: #f0f0f0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: #111;
+    border-bottom: 1px solid #222;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .topbar .title { font-size: 1.1rem; font-weight: 700; color: #fff; }
+  .topbar .burger-name { font-size: 0.85rem; color: #f59e0b; font-weight: 600; letter-spacing: 0.05em; }
+  .ai-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: #1a2a1a; border: 1px solid #22c55e44;
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 0.75rem; color: #22c55e;
+  }
+  .ai-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #22c55e;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+  /* MAIN LAYOUT */
+  .main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  /* VIDEO SIDE */
+  .video-side {
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 16px;
+  }
+  .video-placeholder {
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 16/9;
+    background: #1a1a1a;
+    border: 2px solid #222;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #444;
+    font-size: 0.9rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .video-placeholder::after {
+    content: '▶';
+    font-size: 3rem;
+    color: #333;
+  }
+  .ai-overlay {
+    position: absolute;
+    bottom: 12px; left: 12px;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid #22c55e55;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    color: #22c55e;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .detected-toast {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.92);
+    border: 2px solid #22c55e;
+    border-radius: 16px;
+    padding: 20px 32px;
+    text-align: center;
+    pointer-events: none;
+  }
+  .detected-toast .icon { font-size: 2.5rem; margin-bottom: 6px; }
+  .detected-toast .label { font-size: 1.1rem; font-weight: 700; color: #22c55e; }
+  .detected-toast .sublabel { font-size: 0.8rem; color: #888; margin-top: 2px; }
+
+  /* RECIPE SIDE */
+  .recipe-side {
+    background: #111;
+    border-left: 1px solid #1e1e1e;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .recipe-header {
+    padding: 16px;
+    border-bottom: 1px solid #1e1e1e;
+  }
+  .recipe-header h3 { font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px; }
+  .step-counter { font-size: 0.9rem; color: #fff; }
+  .step-counter span { color: #f59e0b; font-weight: 700; font-size: 1.2rem; }
+
+  .steps-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+    transition: all 0.3s;
+    border: 1px solid transparent;
+  }
+  .step-item.done {
+    opacity: 0.35;
+  }
+  .step-item.done .step-img { filter: grayscale(1); }
+  .step-item.active {
+    background: #1a2a1a;
+    border-color: #22c55e55;
+    box-shadow: 0 0 20px #22c55e11;
+  }
+  .step-item.upcoming { opacity: 0.6; }
+
+  .step-img {
+    width: 48px; height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #1e1e1e;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+  }
+  .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #1e1e1e;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; color: #666;
+    flex-shrink: 0;
+  }
+  .step-item.done .step-num { background: #1a2a1a; color: #22c55e; }
+  .step-item.active .step-num { background: #22c55e; color: #000; font-weight: 700; }
+
+  .step-text { flex: 1; }
+  .step-name { font-size: 0.95rem; font-weight: 600; color: #e0e0e0; }
+  .step-item.active .step-name { color: #fff; }
+  .step-desc { font-size: 0.75rem; color: #555; margin-top: 1px; }
+  .step-check { color: #22c55e; font-size: 1rem; }
+
+  /* CURRENT STEP HERO */
+  .current-hero {
+    margin: 0 8px 8px;
+    background: linear-gradient(135deg, #1a2a1a, #111);
+    border: 1px solid #22c55e33;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .hero-img {
+    width: 72px; height: 72px;
+    border-radius: 10px;
+    background: #0d1f0d;
+    border: 2px solid #22c55e44;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem;
+    flex-shrink: 0;
+  }
+  .hero-text h2 { font-size: 1.2rem; font-weight: 800; color: #fff; }
+  .hero-text p { font-size: 0.8rem; color: #22c55e; margin-top: 3px; }
+  .hero-arrow { font-size: 1.5rem; color: #22c55e; animation: bounce 1s infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div>
+    <div class="title">🍔 Burger Guide</div>
+    <div class="burger-name">BIG MAC CLASSIC</div>
+  </div>
+  <div class="ai-badge">
+    <div class="ai-dot"></div>
+    AI analysoi kuvaa...
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- VIDEO -->
+  <div class="video-side">
+    <div class="video-placeholder">
+      <!-- oikea video menee tähän -->
+      <div class="ai-overlay">
+        <div class="ai-dot"></div>
+        Havaitsee muutoksia...
+      </div>
+      <div class="detected-toast">
+        <div class="icon">🧀</div>
+        <div class="label">Juusto havaittu!</div>
+        <div class="sublabel">Siirtymässä seuraavaan vaiheeseen...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECIPE -->
+  <div class="recipe-side">
+
+    <!-- CURRENT STEP HERO -->
+    <div class="current-hero">
+      <div class="hero-img">🥬</div>
+      <div class="hero-text">
+        <h2>Lisää salaatti</h2>
+        <p>⬆ Laita nyt pöydälle</p>
+      </div>
+      <div class="hero-arrow">↑</div>
+    </div>
+
+    <div class="recipe-header">
+      <h3>Vaiheet</h3>
+      <div class="step-counter">Vaihe <span>4</span> / 7</div>
+    </div>
+
+    <div class="steps-list">
+      <div class="step-item done">
+        <div class="step-num">✓</div>
+        <div class="step-img">🍞</div>
+        <div class="step-text"><div class="step-name">Pohja</div><div class="step-desc">Alaosa</div></div>
+      </div>
+      <div class="step-item done">
+        <div class="step-num">✓</div>
+        <div class="step-img">🥩</div>
+        <div class="step-text"><div class="step-name">Pihvi</div><div class="step-desc">Pihvi</div></div>
+      </div>
+      <div class="step-item done">
+        <div class="step-num">✓</div>
+        <div class="step-img">🧀</div>
+        <div class="step-text"><div class="step-name">Juusto</div><div class="step-desc">Juustosiivu päälle</div></div>
+      </div>
+      <div class="step-item active">
+        <div class="step-num">4</div>
+        <div class="step-img">🥬</div>
+        <div class="step-text"><div class="step-name">Salaatti</div><div class="step-desc">Tuore salaatti</div></div>
+      </div>
+      <div class="step-item upcoming">
+        <div class="step-num">5</div>
+        <div class="step-img">🍅</div>
+        <div class="step-text"><div class="step-name">Tomaatti</div><div class="step-desc">Viipale</div></div>
+      </div>
+      <div class="step-item upcoming">
+        <div class="step-num">6</div>
+        <div class="step-img">🧅</div>
+        <div class="step-text"><div class="step-name">Sipuli</div><div class="step-desc">Sipulirengas</div></div>
+      </div>
+      <div class="step-item upcoming">
+        <div class="step-num">7</div>
+        <div class="step-img">🍞</div>
+        <div class="step-text"><div class="step-name">Kansi</div><div class="step-desc">Yläosa</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
